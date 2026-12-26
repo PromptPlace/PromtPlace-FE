@@ -1,12 +1,40 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import svgr from 'vite-plugin-svgr';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const PAYPLE_SDK_URLS = {
+  test: 'https://democpay.payple.kr/js/v1/payment.js',
+  production: 'https://cpay.payple.kr/js/v1/payment.js',
+};
+
+const PAYPLE_SDK_PLACEHOLDER = '__PAYPLE_SDK_URL__';
+
+const paypleSdk = (paypleEnv: string | undefined): Plugin => {
+  if (paypleEnv !== 'test' && paypleEnv !== 'production') {
+    throw new Error("VITE_PAYPLE_ENV 환경변수는 'test' 또는 'production'이어야 합니다.");
+  }
+
+  return {
+    name: 'payple-sdk',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => {
+        if (!html.includes(PAYPLE_SDK_PLACEHOLDER)) {
+          throw new Error(`index.html에 ${PAYPLE_SDK_PLACEHOLDER} 자리표시자가 없습니다.`);
+        }
+
+        return html.replace(PAYPLE_SDK_PLACEHOLDER, PAYPLE_SDK_URLS[paypleEnv]);
+      },
+    },
+  };
+};
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode, isPreview }) => ({
   plugins: [
+    !isPreview && paypleSdk(loadEnv(mode, '.', 'VITE_').VITE_PAYPLE_ENV),
     react(),
     tailwindcss(),
     svgr(),
@@ -84,4 +112,4 @@ export default defineConfig({
       { find: '@data', replacement: '/src/data' },
     ],
   },
-});
+}));
