@@ -38,7 +38,7 @@ const Navbar = () => {
   const { accessToken, user, logout } = useAuth();
   const isAdmin = user.role === 'ADMIN';
   const { data } = useGetMember({ member_id: user.user_id });
-  const { data: notificationData } = useGetNewNotification();
+  const { data: notificationData } = useGetNewNotification(!!accessToken); // 로그인 상태에서만 요청
 
   const LINKS = [
     { to: '/', label: '홈', labelMobile: '홈' },
