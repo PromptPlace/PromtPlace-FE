@@ -1,19 +1,22 @@
 import clsx from 'clsx';
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+
+// 현행 정책 글은 운영 서버에만 있고 개발 서버와는 글 번호가 다르므로, 어느 서버에 연결된 배포에서든 같은 글이 열리도록 절대 주소를 쓴다.
+// 운영 도메인을 www.floop.kr로 전환한 뒤에는 이 주소도 함께 바꿔야 한다.
+const POLICY_ORIGIN = 'https://www.promptplace.kr';
 
 const Footer = () => {
   const LINKS = [
     {
-      to: '/guide/notice/32',
+      href: `${POLICY_ORIGIN}/guide/notice/32`,
       label: '이용약관',
     },
     {
-      to: '/guide/notice/35',
+      href: `${POLICY_ORIGIN}/guide/notice/35`,
       label: '개인정보처리방침',
     },
     {
-      to: '/guide/notice/36',
+      href: `${POLICY_ORIGIN}/guide/notice/36`,
       label: '운영정책',
     },
   ];
@@ -63,15 +66,17 @@ const Footer = () => {
     <footer className="bg-background mt-[168px] px-[102px] max-lg:px-[40px] max-phone:px-[20px]">
       <nav className="pt-[32px] pb-[16px] flex gap-[20px]">
         {LINKS.map((link) => (
-          <Link
+          <a
             key={link.label}
-            to={link.to}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
             className={clsx(
               link.label === '이용약관' ? 'pl-[0px]' : 'px-[20px]',
               'py-[12px] custom-h4 text-gray700 max-lg:text-[16px] max-phone:text-[14px] max-lg:px-[0px]',
             )}>
             {link.label}
-          </Link>
+          </a>
         ))}
         <div
           onClick={handleFollowChannel}
